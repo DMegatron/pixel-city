@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pixel City</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --text: #f4f1ff; --muted: #a8a4c4; --sun: #ffd23f; --hot: #ff3b5c; --cyan: #29d8ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text);
+    font: 700 14px/1.4 "Courier New", ui-monospace, Menlo, monospace; text-transform: uppercase; user-select: none; touch-action: none; }
+  canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #hud { pointer-events: none; }
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5, 5, 16, .72); }
+  #overlay.hidden { display: none; }
+  .card { width: min(560px, 92vw); max-height: 92vh; overflow: auto; background: rgba(12, 12, 24, .94); border: 3px solid var(--text); box-shadow: 8px 8px 0 #000; padding: 20px 22px; }
+  h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: 3px; }
+  h1 b:nth-child(1) { color: var(--hot); } h1 b:nth-child(2) { color: var(--cyan); }
+  .tag { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 12px; margin-bottom: 14px; }
+  .cols div { color: var(--muted); } .cols kbd { color: var(--text); border: 2px solid var(--muted); padding: 0 4px; font: inherit; }
+  .goals { font-size: 12px; color: var(--muted); margin: 0 0 16px; padding-left: 18px; }
+  .goals li { margin: 2px 0; } .goals b { color: var(--sun); }
+  .row { display: flex; gap: 10px; }
+  button { font: inherit; text-transform: uppercase; padding: 10px 20px; border: 3px solid #000; background: var(--sun); color: #000; cursor: pointer; box-shadow: 4px 4px 0 #000; }
+  button.ghost { background: #2a2940; color: var(--text); }
+  button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+  #touch { position: absolute; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 14px; pointer-events: none; }
+  #touch div { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  #touch .pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 6px; }
+  #touch button { width: 58px; height: 58px; padding: 0; font-size: 14px; opacity: .8; background: rgba(244, 241, 255, .85); }
+  #touch button.down { background: var(--sun); }
+  @media (pointer: coarse) { #touch { display: flex; } }
+  #cheatBox { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); background: rgba(12, 12, 24, .95); border: 3px solid #ff6bd6; box-shadow: 6px 6px 0 #000; padding: 10px; }
+  #cheatBox.hidden { display: none; }
+  #chatBox { position: absolute; left: 14px; bottom: 46%; background: rgba(12, 12, 24, .92); border: 3px solid #29d8ff; box-shadow: 6px 6px 0 #000; padding: 8px; }
+  #chatBox.hidden { display: none; }
+  #chatBox input, .mp input { font: inherit; text-transform: uppercase; padding: 8px 10px; background: #000; color: #29d8ff; border: 2px solid #29d8ff; outline: none; }
+  #chatBox input { width: 340px; }
+  .mp { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); margin: -4px 0 14px; flex-wrap: wrap; }
+  .mp input { width: 170px; }
+  .mp select { font: inherit; text-transform: uppercase; padding: 7px 8px; background: #000; color: #29d8ff; border: 2px solid #29d8ff; outline: none; }
+  .mp b { color: var(--cyan); }
+  #cheatBox input { font: inherit; text-transform: uppercase; width: 260px; padding: 8px 10px; background: #000; color: #ff6bd6; border: 2px solid #ff6bd6; outline: none; }
+  .cheats { font-size: 11px; color: var(--muted); margin: -8px 0 14px; }
+  .cheats b { color: #ff6bd6; }
+  #error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <canvas id="hud"></canvas>
+  <div id="overlay">
+    <div class="card">
+      <h1 id="ovTitle"><b>PIXEL</b> <b>CITY</b></h1>
+      <div class="tag">A small open world · 3.2 × 3.2 km city + mountains · walk, drive, fly, cause trouble, get away</div>
+      <div class="cols">
+        <div><kbd>W A S D</kbd> walk / drive</div>
+        <div><kbd>Shift</kbd> sprint</div>
+        <div><kbd>Space</kbd> jump / handbrake</div>
+        <div><kbd>F</kbd> get in / steal / get out</div>
+        <div><kbd>E</kbd> / <kbd>click</kbd> attack / fire</div>
+        <div><kbd>Right mouse</kbd> / <kbd>V</kbd> aim (sniper scope)</div>
+        <div><kbd>1</kbd>-<kbd>9</kbd> <kbd>Q</kbd> <kbd>wheel</kbd> weapons</div>
+        <div><kbd>R</kbd> reload (on foot)</div>
+        <div><kbd>H</kbd> horn · <kbd>L</kbd> headlights</div>
+        <div><kbd>M</kbd> map + waypoint</div>
+        <div><kbd>C</kbd> camera distance</div>
+        <div><kbd>R</kbd> put car back on road (in car)</div>
+        <div><kbd>`</kbd> type a cheat code</div>
+        <div><kbd>Mouse</kbd> look (click to lock)</div>
+        <div><kbd>N</kbd> mute · <kbd>Y</kbd> chat</div>
+        <div><kbd>P</kbd> / <kbd>Esc</kbd> pause</div>
+      </div>
+      <ul class="goals">
+        <li><b>$ Courier jobs</b>: drive into a yellow marker, deliver before the timer runs out</li>
+        <li><b>R Street race</b>: cyan marker at the airfield, hit every checkpoint</li>
+        <li><b>40 hidden packages</b> and <b>8 stunt ramps</b> around the city</li>
+        <li><b>Wanted stars</b>: lose the police by staying out of sight, or get a <b>P</b> paint job</li>
+        <li><b>Weapons</b>: glowing pickups around the city (a pistol is right by the start). Kick people who are down</li>
+        <li><b>Swim</b> anywhere: the river, the pond, the bay</li>
+        <li><b>Fly</b>: planes at the airport, fighter jets at Fort Granite (restricted!). <kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> bank, <kbd>Space</kbd>/<kbd>Shift</kbd> pull up / dive, <kbd>R</kbd> missile, <kbd>F</kbd> bail out</li>
+        <li><b>Directions</b>: set a waypoint on the map and a turn-by-turn panel guides you while driving</li>
+      </ul>
+      <div class="cheats">Cheats (type during play or press <b>`</b>): <b>ARSENAL</b> all weapons · <b>LOADUP</b> max ammo · <b>BOTTOMLESS</b> infinite ammo · <b>IRONSKIN</b> unlimited health · <b>SLIPPERY</b> can't be busted · <b>LOSTCOPS</b> clear stars · <b>BIGBUCKS</b> cash · <b>GODMODE</b> all of it<br>Rides: <b>ZOOMZOOM</b> sports car · <b>TWOWHEELS</b> motorbike · <b>TAXITIME</b> taxi · <b>HAULER</b> van · <b>LAWMAN</b> police car · <b>OUTLAW</b> no wanted level at all · <b>FLYBOY</b> light plane · <b>JUMBOJET</b> airliner · <b>JETFUEL</b> fighter jet</div>
+      <div class="mp"><label>Name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false"></label><label>Resolution <select id="resSel"><option value="classic">Classic (chunky)</option><option value="sharp">Sharp</option><option value="ultra">Ultra</option></select></label><label>Player model <select id="modelSel"><option value="classic">Classic (blocky)</option><option value="detailed">Detailed</option><option value="realistic">Realistic</option></select></label><label>Gender <select id="genderSel"><option value="male">Male</option><option value="female">Female</option></select></label><span id="mpInfo"></span></div>
+      <div class="row"><button id="ovStart">Play</button><button class="ghost" id="ovReset">Reset save</button></div>
+    </div>
+  </div>
+  <div id="touch">
+    <div class="pad">
+      <span></span><button data-k="KeyW">▲</button><span></span>
+      <button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button>
+    </div>
+    <div><button data-k="wpn">WPN</button><button data-k="punch">HIT</button><button data-k="Space">JMP</button><button data-k="act">F</button><button data-k="cht">CHT</button></div>
+  </div>
+  <div id="chatBox" class="hidden"><input id="chatInput" maxlength="120" placeholder="Say something + Enter" autocomplete="off" spellcheck="false"></div>
+  <div id="cheatBox" class="hidden"><input id="cheatInput" maxlength="20" placeholder="Cheat code + Enter" autocomplete="off" spellcheck="false"></div>
+  <div id="error"></div>
+  <script src="world.js"></script>
+  <script src="sim.js"></script>
+  <script src="engine.js"></script>
+  <script src="art.js"></script>
+  <script src="humanhd.js"></script>
+  <script src="waybig.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
