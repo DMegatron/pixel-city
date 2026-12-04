@@ -18,8 +18,6 @@
   h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: 3px; }
   h1 b:nth-child(1) { color: var(--hot); } h1 b:nth-child(2) { color: var(--cyan); }
   .tag { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 12px; margin-bottom: 14px; }
-  .cols div { color: var(--muted); } .cols kbd { color: var(--text); border: 2px solid var(--muted); padding: 0 4px; font: inherit; }
   .goals { font-size: 12px; color: var(--muted); margin: 0 0 16px; padding-left: 18px; }
   .goals li { margin: 2px 0; } .goals b { color: var(--sun); }
   .row { display: flex; gap: 10px; }
@@ -43,9 +41,21 @@
   .mp select { font: inherit; text-transform: uppercase; padding: 7px 8px; background: #000; color: #29d8ff; border: 2px solid #29d8ff; outline: none; }
   .mp b { color: var(--cyan); }
   #cheatBox input { font: inherit; text-transform: uppercase; width: 260px; padding: 8px 10px; background: #000; color: #ff6bd6; border: 2px solid #ff6bd6; outline: none; }
-  .cheats { font-size: 11px; color: var(--muted); margin: -8px 0 14px; }
-  .cheats b { color: #ff6bd6; }
   #error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #help { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5, 5, 16, .8); z-index: 5; }
+  #help.hidden { display: none; }
+  #help .card { width: min(900px, 95vw); border-color: #ff6bd6; }
+  #help .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #help h2 { margin: 0; font-size: 22px; letter-spacing: 2px; color: #ff6bd6; }
+  #help h3 { margin: 16px 0 6px; font-size: 14px; color: var(--sun); border-bottom: 2px solid #2a2940; padding-bottom: 3px; }
+  #help h3:first-of-type { margin-top: 4px; }
+  #help .note { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+  #help kbd { color: var(--text); border: 2px solid var(--muted); padding: 0 4px; font: inherit; }
+  #help table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #help td { padding: 3px 6px; vertical-align: top; color: var(--muted); border-bottom: 1px solid #1e1d30; }
+  #help td:first-child { width: 34%; color: var(--text); white-space: nowrap; }
+  #help td b { color: #ff6bd6; }
+  #help .goals { margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -55,26 +65,78 @@
     <div class="card">
       <h1 id="ovTitle"><b>PIXEL</b> <b>CITY</b></h1>
       <div class="tag">A small open world · 3.2 × 3.2 km city + mountains · walk, drive, fly, cause trouble, get away</div>
-      <div class="cols">
-        <div><kbd>W A S D</kbd> walk / drive</div>
-        <div><kbd>Shift</kbd> sprint</div>
-        <div><kbd>Space</kbd> jump / handbrake</div>
-        <div><kbd>F</kbd> get in / steal / get out</div>
-        <div><kbd>E</kbd> / <kbd>click</kbd> attack / fire</div>
-        <div><kbd>Right mouse</kbd> / <kbd>V</kbd> aim (sniper scope)</div>
-        <div><kbd>Right mouse</kbd> / <kbd>B</kbd> guard (fists, bat, knife)</div>
-        <div>Melee: tap attack to combo · <kbd>Shift</kbd>+attack rush · <kbd>S</kbd>+attack spin · in the air: jump kick</div>
-        <div><kbd>1</kbd>-<kbd>9</kbd> <kbd>Q</kbd> <kbd>wheel</kbd> weapons</div>
-        <div><kbd>R</kbd> reload (on foot)</div>
-        <div><kbd>H</kbd> horn · <kbd>L</kbd> headlights</div>
-        <div><kbd>M</kbd> map + waypoint</div>
-        <div><kbd>C</kbd> camera distance</div>
-        <div><kbd>R</kbd> put car back on road (in car)</div>
-        <div><kbd>`</kbd> type a cheat code</div>
-        <div><kbd>Mouse</kbd> look (click to lock)</div>
-        <div><kbd>N</kbd> mute · <kbd>Y</kbd> chat</div>
-        <div><kbd>P</kbd> / <kbd>Esc</kbd> pause</div>
-      </div>
+      <div class="mp"><label>Name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false"></label><label>Resolution <select id="resSel"><option value="classic">Classic (chunky)</option><option value="sharp">Sharp</option><option value="ultra">Ultra</option></select></label><label>Player model <select id="modelSel"><option value="classic">Classic (blocky)</option><option value="detailed">Detailed</option><option value="realistic">Realistic</option></select></label><label>Gender <select id="genderSel"><option value="male">Male</option><option value="female">Female</option></select></label><span id="mpInfo"></span></div>
+      <div class="row"><button id="ovStart">Play</button><button class="ghost" id="ovHelp">Cheats &amp; Controls</button><button class="ghost" id="ovReset">Reset save</button></div>
+    </div>
+  </div>
+  <div id="help" class="hidden">
+    <div class="card">
+      <div class="head"><h2>Cheats &amp; Controls</h2><button class="ghost" id="helpClose">Close</button></div>
+      <h3>Cheat codes</h3>
+      <p class="note">Type a code while playing, or press <kbd>`</kbd> and type it into the box. Vehicle codes spawn the ride next to you.</p>
+      <table>
+          <tr><td><b>ARSENAL</b></td><td>every weapon with full ammo</td></tr>
+          <tr><td><b>LOADUP</b></td><td>max ammo for the weapons you have</td></tr>
+          <tr><td><b>BOTTOMLESS</b></td><td>infinite ammo, no reloading (toggle)</td></tr>
+          <tr><td><b>IRONSKIN</b></td><td>unlimited health (toggle)</td></tr>
+          <tr><td><b>SLIPPERY</b></td><td>the police can't bust you (toggle)</td></tr>
+          <tr><td><b>LOSTCOPS</b></td><td>clear your wanted level</td></tr>
+          <tr><td><b>OUTLAW</b></td><td>wanted system off: no stars, police and soldiers ignore you (toggle)</td></tr>
+          <tr><td><b>BIGBUCKS</b></td><td>+$100,000</td></tr>
+          <tr><td><b>GODMODE</b></td><td>all weapons, infinite ammo, unlimited health, can't be busted, indestructible car (toggle)</td></tr>
+          <tr><td><b>SMAN</b></td><td>superhero mode (toggle, controls below)</td></tr>
+          <tr><td><b>WAYBIG</b></td><td>turn into Way Big, a giant alien (toggle, controls below)</td></tr>
+          <tr><td><b>ZOOMZOOM</b></td><td>sports car</td></tr>
+          <tr><td><b>TWOWHEELS</b></td><td>motorbike</td></tr>
+          <tr><td><b>TAXITIME</b></td><td>taxi</td></tr>
+          <tr><td><b>HAULER</b></td><td>van</td></tr>
+          <tr><td><b>LAWMAN</b></td><td>police car (it's yours, no stars for taking it)</td></tr>
+          <tr><td><b>FLYBOY</b></td><td>light plane (needs a long straight road or field to take off)</td></tr>
+          <tr><td><b>JUMBOJET</b></td><td>airliner (needs a lot of open space)</td></tr>
+          <tr><td><b>JETFUEL</b></td><td>armed fighter jet with 8 missiles</td></tr>
+      </table>
+      <h3>Superhero mode (SMAN)</h3>
+      <table>
+          <tr><td>Hold <kbd>G</kbd>, release</td><td>charged super jump with a shockwave; at the top you start flying</td></tr>
+          <tr><td>Flying</td><td><kbd>W A S D</kbd> move, <kbd>Space</kbd> up, <kbd>Shift</kbd> down</td></tr>
+          <tr><td><kbd>G</kbd> in the air</td><td>ground slam</td></tr>
+          <tr><td><kbd>X</kbd></td><td>super speed, again for ultra speed, again for normal</td></tr>
+          <tr><td>Hold <kbd>Z</kbd></td><td>laser</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>laser mode: burn, slicer, solar flare, spin</td></tr>
+          <tr><td><kbd>T</kbd></td><td>slow-mo, press again for slower, up to stopping time</td></tr>
+          <tr><td><kbd>.</kbd> (period)</td><td>super jump on/off (<kbd>Space</kbd> to leap)</td></tr>
+          <tr><td><kbd>Caps Lock</kbd></td><td>grab mode: <kbd>click</kbd> grabs a person or a car, <kbd>click</kbd> again throws, <kbd>Right mouse</kbd> chokes a person or crushes a car</td></tr>
+      </table>
+      <h3>Way Big (WAYBIG)</h3>
+      <table>
+          <tr><td><kbd>W A S D</kbd></td><td>walk (every step crushes people and cars under your feet)</td></tr>
+          <tr><td><kbd>Shift</kbd></td><td>run</td></tr>
+          <tr><td><kbd>Right mouse</kbd></td><td>aim</td></tr>
+          <tr><td><kbd>click</kbd></td><td>cosmic ray</td></tr>
+          <tr><td>Limits</td><td>too big for vehicles · turns superhero mode off, and SMAN does nothing while you are Way Big</td></tr>
+      </table>
+      <h3>Controls</h3>
+      <table>
+          <tr><td><kbd>W A S D</kbd></td><td>walk / drive</td></tr>
+          <tr><td><kbd>Shift</kbd></td><td>sprint</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>jump / handbrake</td></tr>
+          <tr><td><kbd>F</kbd></td><td>get in / steal / get out</td></tr>
+          <tr><td><kbd>E</kbd> / <kbd>click</kbd></td><td>attack / fire</td></tr>
+          <tr><td><kbd>Right mouse</kbd> / <kbd>V</kbd></td><td>aim (sniper scope)</td></tr>
+          <tr><td><kbd>Right mouse</kbd> / <kbd>B</kbd></td><td>guard (fists, bat, knife)</td></tr>
+          <tr><td>Melee</td><td>tap attack to combo · <kbd>Shift</kbd>+attack rush · <kbd>S</kbd>+attack spin · in the air: jump kick</td></tr>
+          <tr><td><kbd>1</kbd>-<kbd>9</kbd> <kbd>Q</kbd> <kbd>wheel</kbd></td><td>weapons</td></tr>
+          <tr><td><kbd>R</kbd></td><td>reload (on foot) · put car back on road (in car) · missile (armed jet)</td></tr>
+          <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>horn · headlights</td></tr>
+          <tr><td><kbd>M</kbd></td><td>map + waypoint</td></tr>
+          <tr><td><kbd>C</kbd></td><td>camera distance</td></tr>
+          <tr><td><kbd>Mouse</kbd></td><td>look (click to lock)</td></tr>
+          <tr><td><kbd>`</kbd></td><td>type a cheat code</td></tr>
+          <tr><td><kbd>N</kbd> · <kbd>Y</kbd></td><td>mute · chat</td></tr>
+          <tr><td><kbd>P</kbd> / <kbd>Esc</kbd></td><td>pause</td></tr>
+          <tr><td>Planes</td><td><kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> bank, <kbd>Space</kbd>/<kbd>Shift</kbd> pull up / dive, <kbd>R</kbd> missile, <kbd>F</kbd> bail out</td></tr>
+      </table>
+      <h3>Things to do</h3>
       <ul class="goals">
         <li><b>$ Courier jobs</b>: drive into a yellow marker, deliver before the timer runs out</li>
         <li><b>R Street race</b>: cyan marker at the airfield, hit every checkpoint</li>
@@ -88,9 +150,6 @@
         <li><b>Fly</b>: planes at the airport, fighter jets at Fort Granite (restricted!). <kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> bank, <kbd>Space</kbd>/<kbd>Shift</kbd> pull up / dive, <kbd>R</kbd> missile, <kbd>F</kbd> bail out</li>
         <li><b>Directions</b>: set a waypoint on the map and a turn-by-turn panel guides you while driving</li>
       </ul>
-      <div class="cheats">Cheats (type during play or press <b>`</b>): <b>ARSENAL</b> all weapons · <b>LOADUP</b> max ammo · <b>BOTTOMLESS</b> infinite ammo · <b>IRONSKIN</b> unlimited health · <b>SLIPPERY</b> can't be busted · <b>LOSTCOPS</b> clear stars · <b>BIGBUCKS</b> cash · <b>GODMODE</b> all of it<br>Rides: <b>ZOOMZOOM</b> sports car · <b>TWOWHEELS</b> motorbike · <b>TAXITIME</b> taxi · <b>HAULER</b> van · <b>LAWMAN</b> police car · <b>OUTLAW</b> no wanted level at all · <b>FLYBOY</b> light plane · <b>JUMBOJET</b> airliner · <b>JETFUEL</b> fighter jet</div>
-      <div class="mp"><label>Name <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false"></label><label>Resolution <select id="resSel"><option value="classic">Classic (chunky)</option><option value="sharp">Sharp</option><option value="ultra">Ultra</option></select></label><label>Player model <select id="modelSel"><option value="classic">Classic (blocky)</option><option value="detailed">Detailed</option><option value="realistic">Realistic</option></select></label><label>Gender <select id="genderSel"><option value="male">Male</option><option value="female">Female</option></select></label><span id="mpInfo"></span></div>
-      <div class="row"><button id="ovStart">Play</button><button class="ghost" id="ovReset">Reset save</button></div>
     </div>
   </div>
   <div id="touch">

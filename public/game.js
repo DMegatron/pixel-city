@@ -5570,6 +5570,7 @@
     paused = p;
     if (p && typeof releaseInputs === 'function') releaseInputs();
     overlay.classList.toggle('hidden', !p);
+    if (!p) $('help').classList.add('hidden');
     $('ovTitle').textContent = simTime > 0 ? 'PAUSED' : 'PIXEL CITY';
     $('ovStart').textContent = simTime > 0 ? 'Resume' : 'Play';
     if (!p) { initAudio(); net.name = ($('nameInput').value || '').trim().slice(0, 16) || net.name || 'PLAYER'; try { localStorage.setItem('pixelcity_name', net.name); } catch {} netStart(); }
@@ -5611,6 +5612,11 @@
     else if (e.code === 'Escape') { e.preventDefault(); openChat(false); }
   });
   $('nameInput').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.code === 'Enter') setPaused(false); });
+  const help = $('help');
+  const openHelp = (on) => help.classList.toggle('hidden', !on);
+  $('ovHelp').addEventListener('click', () => openHelp(true));
+  $('helpClose').addEventListener('click', () => openHelp(false));
+  help.addEventListener('click', (e) => { if (e.target === help) openHelp(false); });
   $('ovStart').addEventListener('click', () => setPaused(false));
   $('ovReset').addEventListener('click', () => { if (confirm('Erase your saved money, packages and stunts?')) { localStorage.removeItem('pixelcity'); location.reload(); } });
 
@@ -5726,7 +5732,11 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Tab') e.preventDefault();
-    if (paused) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); setPaused(false); } return; }
+    if (paused) {
+      if (!help.classList.contains('hidden')) { if (e.code === 'Escape') openHelp(false); return; }
+      if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); setPaused(false); }
+      return;
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if (cheatOpen || chatOpen) return;
     keys[e.code] = true;
