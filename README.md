@@ -52,10 +52,10 @@ to send to friends (no port forwarding needed). Ctrl+C stops both. Notes:
 | Sunset Beach | Sand, palms, umbrellas, the bay |
 | Ring highway | Wide road around the whole city, with 8 bridges over the river |
 | Pine Ridge | Mountains north of the ring highway: forests, rock and snowy peaks up to ~390 m, with valley roads and a lookout at the top |
-| Fort Granite | Fenced military base in a valley north of the airport, with its own runway and fighter jets. **Restricted:** going in gives you 4 stars and soldiers |
+| Fort Granite | Fenced military base in a valley north of the airport, with its own runway, fighter jets and a parked tank. **Restricted:** going in gives you 4 stars and soldiers |
 
 About 119 km of streets, ~2,750 buildings, traffic that follows the roads, and pedestrians on the sidewalks.
-The sun goes round once every 12 minutes. **Resolution** (start screen): Classic is the original chunky look, Sharp (default) and Ultra render the 3D world at a higher resolution; the HUD stays the same size. **Player model** (start screen): Classic is the blocky look, Detailed gives your character a smooth rounded body, and Realistic is a high-poly human with a sculpted face, eyes, hair, five-finger hands and a fitted polo, jeans and sneakers. It only changes your own character; Realistic works best with the Ultra resolution. **Gender** (start screen) switches your character between a male and a female model at every Player model level. At night, cars and bikes light up the road with their headlights.
+The sun goes round once every 30 minutes. **Resolution** (start screen): Classic is the original chunky look, Sharp (default) and Ultra render the 3D world at a higher resolution; the HUD stays the same size. **Player model** (start screen): Classic is the blocky look, Detailed gives your character a smooth rounded body, and Realistic is a high-poly human with a sculpted face, eyes, hair, five-finger hands and a fitted polo, jeans and sneakers. It only changes your own character; Realistic works best with the Ultra resolution. **Gender** (start screen) switches your character between a male and a female model at every Player model level. At night, cars and bikes light up the road with their headlights.
 
 ## Controls
 
@@ -65,8 +65,9 @@ The sun goes round once every 12 minutes. **Resolution** (start screen): Classic
 | Shift | Sprint | |
 | Space | Jump | Handbrake |
 | F (or Enter) | Get in, or pull the driver out and take the car | Get out (when slow) |
-| E / left click | Attack: punch, swing, stab or shoot (hold for automatic guns). With fists, bat or knife it kicks anyone who is already down (step up to any part of the body) | |
+| E / left click | Attack: punch, swing, stab or shoot (hold for automatic guns). Melee moves are listed under **Hand-to-hand** below | |
 | Right mouse (hold) or V (toggle) | Aim over the shoulder with a crosshair (looks through the scope with the sniper rifle) | |
+| Right mouse or B (hold), with fists, bat or knife | Guard: blocks most of a melee hit and staggers the attacker so you can counter | |
 | 1 to 9 / Q / mouse wheel | Switch weapon | |
 | R | Reload | Put the car back on the road |
 | H | | Horn |
@@ -116,6 +117,56 @@ The HUD shows altitude, throttle, and a STALL warning when you are too slow. Pla
 Land gently: wings level, nose not pointing down, not descending fast. Anything harder, or hitting a building, a tree or a hill, is a crash.
 If you fly off the edge of the map, the plane turns back by itself. A plane you leave behind goes back to its parking spot once you are far away.
 
+## Tanks
+
+Take the tank parked inside Fort Granite, or walk up to an army tank and press F to throw the soldier out
+(that gives you 5 stars). Drive it like a car: it's slow but shoves cars aside. The turret turns to follow the mouse/camera;
+left click fires a shell (2.2 s reload). A red marker shows where the shell will land; look up or down to raise or lower
+the gun. Bullets do a tenth of their normal damage to tanks.
+
+## Hand-to-hand
+
+Tap attack in a rhythm to chain a combo; stop and it starts again. The last hit of each combo knocks people down,
+the others make them stagger.
+
+| Weapon | Combo | Shift + attack (sprinting) | S + attack | In the air | On someone who is down |
+| --- | --- | --- | --- | --- | --- |
+| Fists | Jab, cross, hook, uppercut | Flying kick | Spin kick (hits everyone around you) | Jump kick | Kick and stomp |
+| Bat | Right swing, left swing, overhead smash | Charging swing | Spin swing | Overhead smash | Ground smash |
+| Knife | Slash, slash, stab | Lunge stab | Spin slash | Stab | Ground stab |
+
+Attack while guarding to shove. Some people guard against your hits too; finishers (the last combo hit, rush, spin and
+jump moves) break through.
+
+**People fight back.** Some pedestrians are brawlers, some carry a bat or a knife, and a few carry a pistol (more of them
+in the Docks and Ironworks). Hit one, or hit someone standing near them, and they may come at you with their own combos, kick
+you when you're down, or keep their distance and shoot. Hurt them badly and they may run. Everyone else runs away.
+
+**Reaction time.** People and police take time to turn, aim and react, and that time passes in game time. In hero
+slow motion they move, turn and track you just as slowly. A target on the move gets missed, a swing lands before they can
+block, and an arrest takes just as long in game time, so mashing breaks free easily.
+
+**Bullets fly.** Every gun shot (yours, the jet cannon's, police, armed people and other players) is a real bullet that travels
+at its weapon's speed (pistol 240 m/s up to sniper 520 m/s). Walls, cars and bodies stop bullets, so cover works for you
+too. Lock-on aim leads moving targets. In slow motion you can watch bullets cross the street and step out of the way.
+With time stopped they hang in the air and carry on when time restarts.
+
+**Dismemberment.** Where you hit matters, and so does what you hit with. Once a limb has taken enough damage it comes off:
+- **Knife** (and fast cars): a clean cut. The whole arm or leg flies off in one piece, or just the forearm or shin if the blade
+  caught it low. A knife to the neck takes the head off whole.
+- **Guns and explosions:** the limb is blown off with a ragged stump. Shotguns, sniper rifles and explosions always shred it into chunks of meat and bone (other guns do half the time). A shot low on the
+  arm or leg takes off only the forearm or shin.
+- **Heads:** a killing headshot from any gun makes the head explode, and so does a bat to the skull or a stomp on a
+  downed person's head. A knife cuts it off instead.
+- **Holes in the body:** body shots leave wounds. Rifle and sniper rounds go straight through and blow a bigger exit hole
+  out the back. A close shotgun blast tears a big hole and throws chunks. A knife stab leaves a stab wound. Wounds bleed.
+- **Bats** break and tear limbs off after a few hits and crush skulls. Fists only knock people around.
+- **Hero mode:** punches pop heads, punch straight through bodies or tear arms off; a hero knife can cut someone in half.
+- **Explosions:** close up they tear people apart; a little further away they blow off limbs and riddle the body with shrapnel.
+
+People without legs crawl away, people without a gun hand can't shoot, and everyone bleeds from stumps and wounds. Only
+non-player characters lose limbs.
+
 ## Swimming
 
 Walk into the river, the park pond or the bay and you swim (Shift to swim faster). You don't drown.
@@ -138,7 +189,7 @@ Swim to the edge and you climb out. You can't fight while swimming.
 Weapons are glowing pickups around the city (a pistol is right next to where you start) and come back
 after a minute. While you hold a gun a crosshair shows where the next shot will land. Without aiming, shots lock onto the
 nearest person in front of you (red brackets, red crosshair). Hold the right mouse button to aim exactly. Gunfire scares people, and shooting where the police can see brings stars.
-From 2 stars, officers shoot back. Getting busted or wasted costs you your weapons.
+From 2 stars, officers shoot back (see **Wanted level**). Getting busted or wasted costs you your weapons.
 
 ## Cheat codes
 
@@ -170,7 +221,14 @@ Hitting, kicking or shooting people, gunfire the police can see, explosions, ste
 police, ramming police cars or stealing one earns stars (up to 5). More stars, more patrol cars. Officers get out and chase you on foot.
 Stay out of their sight long enough (the stars blink) and they give up.
 
-- **Busted:** an officer catches you on foot, or you're boxed in by police cars while stopped. You lose $500 bail and start at the police station.
+- **1 star:** officers don't shoot. They run up shouting and arrest you: a bar fills while they cuff you. Mash attack to break
+  free (that knocks the officer down and gives you 2 stars). If you're stopped in a car they walk to the door and drag you out.
+- **2 stars and up:** officers shoot. They stop their cars further away, spread out, take cover behind parked cars and building
+  corners, crouch, then lean out to fire, and move to new cover as you move. They still arrest you if you let one get close.
+  Soldiers at Fort Granite fight the same way.
+- **5 stars:** the army sends tanks (up to three). They drive after you, stop 30–60 m away, swing the turret round and fire
+  shells that explode. Bullets barely scratch their armour; rockets and explosions work.
+- **Busted:** an officer finishes arresting you, or you're boxed in by police cars while stopped. You lose $500 bail and start at the police station.
 - **Wasted:** health runs out, your car explodes, or your car sinks in the river or the bay (on foot you just swim). You lose a $300 hospital bill and start at the hospital.
 
 Money, packages, stunts, jobs and race times save automatically in the browser. "Reset save" on the pause screen starts over.

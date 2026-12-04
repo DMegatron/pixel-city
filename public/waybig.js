@@ -271,6 +271,11 @@
     const T = (p) => M4.trs(p[0], p[1], p[2]), Ti = (p) => M4.trs(-p[0], -p[1], -p[2]);
     const tp = (M, p) => [M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], M[2] * p[0] + M[6] * p[1] + M[10] * p[2] + M[14]];
     const Rx = (a) => M4.trs(0, 0, 0, 0, a, 0), Rz = (a) => M4.trs(0, 0, 0, 0, 0, a);
+    const Rax = (p, q, t) => {
+      let x = p[0] - q[0], y = p[1] - q[1], z = p[2] - q[2]; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+      const c = Math.cos(t), s = Math.sin(t), k = 1 - c;
+      return new Float32Array([k * x * x + c, k * x * y + s * z, k * x * z - s * y, 0, k * x * y - s * z, k * y * y + c, k * y * z + s * x, 0, k * x * z + s * y, k * y * z - s * x, k * z * z + c, 0, 0, 0, 0, 1]);
+    };
     if (!model.down) {
       model.down = {};
       for (const s of ['L', 'R']) {
@@ -281,21 +286,26 @@
       }
     }
     const out = new Array(14).fill(I);
-    out[1] = pose.head ? M4.mul(T(piv.neck), M4.mul(M4.trs(0, 0, 0, pose.head[0] || 0, pose.head[1] || 0, 0), Ti(piv.neck))) : I;
+    const bd = pose.body || [0, 0, 0], hc = [(piv.Lhip[0] + piv.Rhip[0]) / 2, (piv.Lhip[1] + piv.Rhip[1]) / 2, (piv.Lhip[2] + piv.Rhip[2]) / 2];
+    const C = M4.mul(T(hc), M4.mul(M4.trs(0, 0, 0, bd[0] || 0, bd[1] || 0, bd[2] || 0), Ti(hc)));
+    out[0] = C;
+    out[1] = M4.mul(C, pose.head ? M4.mul(T(piv.neck), M4.mul(M4.trs(0, 0, 0, pose.head[0] || 0, pose.head[1] || 0, 0), Ti(piv.neck))) : I);
     for (const s of ['L', 'R']) {
       const a = pose[s + 'arm'] || [0, 0, 0], sh = piv[s + 'sh'], el = piv[s + 'el'];
       const D = Rz(model.down[s] + (a[1] || 0));
       const Rup = M4.mul(M4.trs(0, 0, 0, a[3] || 0, a[0] || 0, 0), D);
       const Up = M4.mul(T(sh), M4.mul(Rup, Ti(sh)));
       const elP = tp(Up, el);
-      const Rfo = M4.mul(M4.trs(0, 0, 0, a[3] || 0, a[0] || 0, 0), M4.mul(Rz(a[1] || 0), M4.mul(Rx(a[2] || 0), Rz(model.down[s]))));
+      const Rfo = M4.mul(M4.trs(0, 0, 0, a[3] || 0, a[0] || 0, 0), M4.mul(Rz(a[1] || 0), M4.mul(Rx(a[2] || 0), M4.mul(Rz(model.down[s]), Rax(piv[s + 'wr'], el, a[4] || 0)))));
       const Fo = M4.mul(T(elP), M4.mul(Rfo, Ti(el)));
-      out[PI[s + 'arm']] = Up; out[PI[s + 'fore']] = Fo; out[PI[s + 'hand']] = Fo;
-      const l = pose[s + 'leg'] || [0, 0], hip = piv[s + 'hip'], kn = piv[s + 'kn'];
+      out[PI[s + 'arm']] = M4.mul(C, Up); out[PI[s + 'fore']] = M4.mul(C, Fo); out[PI[s + 'hand']] = out[PI[s + 'fore']];
+      const l = pose[s + 'leg'] || [0, 0, 0], hip = piv[s + 'hip'], kn = piv[s + 'kn'], an = piv[s + 'an'];
       const Th = M4.mul(T(hip), M4.mul(Rx(l[0]), Ti(hip)));
       const knP = tp(Th, kn);
-      const Sh = M4.mul(T(knP), M4.mul(M4.mul(Rx(l[0]), Rx(l[1])), Ti(kn)));
-      out[PI[s + 'thigh']] = Th; out[PI[s + 'shin']] = Sh; out[PI[s + 'foot']] = Sh;
+      const Sh = M4.mul(T(knP), M4.mul(Rx(l[0] + l[1]), Ti(kn)));
+      const anP = tp(Sh, an);
+      const Ft = M4.mul(T(anP), M4.mul(Rx(l[0] + l[1] + (l[2] || 0)), Ti(an)));
+      out[PI[s + 'thigh']] = Th; out[PI[s + 'shin']] = Sh; out[PI[s + 'foot']] = Ft;
     }
     return out;
   }

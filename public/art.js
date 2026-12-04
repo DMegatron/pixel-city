@@ -113,10 +113,16 @@
     }
     buildTerrain(W, get);
 
-    for (const bl of W.buildings) buildBuilding(get((bl.x0 + bl.x1) / 2, (bl.z0 + bl.z1) / 2), bl, R);
+    const scratch = new Builder();
+    for (const bl of W.buildings) {
+      const b = get((bl.x0 + bl.x1) / 2, (bl.z0 + bl.z1) / 2);
+      if (bl.h0 != null) { scratch.d.length = 0; buildBuilding(scratch, { ...bl, h: bl.h0 }, R); buildStump(b, bl); }
+      else buildBuilding(b, bl, R);
+    }
     for (const p of W.props) {
       const b = get(p.x, p.z), start = b.d.length;
-      buildProp(b, p, R);
+      if (p.cutH != null) { scratch.d.length = 0; buildProp(scratch, p, R); buildPropStump(b, p); }
+      else buildProp(b, p, R);
       if (p.y) for (let k = start + 1; k < b.d.length; k += 10) b.d[k] += p.y;
     }
     for (const r of W.ramps) {
@@ -233,6 +239,21 @@
     }
   }
 
+  const SEAM = glow([1, 0.42, 0.08]), CHAR = [0.11, 0.1, 0.09];
+  function buildStump(b, bl) {
+    const { x0, x1, z0, z1, h } = bl;
+    if (h <= 0.05) { b.box(x0, 0, z0, x1, 0.12, z1, CHAR); return; }
+    b.box(x0, 0, z0, x1, h, z1, bl.color);
+    if (h > 3.5) for (let y = 2.4; y < h - 1; y += 4.2) b.box(x0 - 0.1, y, z0 - 0.1, x1 + 0.1, Math.min(y + 1.4, h - 0.3), z1 + 0.1, [0.12, 0.15, 0.22]);
+    b.box(x0 + 0.05, h, z0 + 0.05, x1 - 0.05, h + 0.08, z1 - 0.05, CHAR);
+    b.box(x0 - 0.06, h - 0.18, z0 - 0.06, x1 + 0.06, h + 0.02, z1 + 0.06, SEAM);
+  }
+  function buildPropStump(b, p) {
+    const s = p.s || 1, h = p.cutH, r = p.kind === 'crane' ? 0.8 : 0.5 * s;
+    if (p.kind === 'crane') { for (const [dx, dz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) { b.cbox(p.x + dx, h / 2, p.z + dz, 0.8, h, 0.8, [0.95, 0.7, 0.1], true); b.cbox(p.x + dx, h, p.z + dz, 0.9, 0.12, 0.9, SEAM); } return; }
+    b.cbox(p.x, h / 2, p.z, r, h, r, [0.42, 0.28, 0.16], true);
+    b.cbox(p.x, h, p.z, r * 1.05, 0.1, r * 1.05, SEAM);
+  }
   function buildBuilding(b, bl, R) {
     const { x0, x1, z0, z1, h } = bl;
     const col = bl.color;
@@ -467,6 +488,40 @@
       b.cbox(0.35, H + 0.18, -0.3, 0.6, 0.22, 0.35, T3E);
     }
     if (type === 'sports') b.box(-hw + 0.1, H * 0.62, -hl + 0.05, hw - 0.1, H * 0.7, -hl + 0.45, [0.1, 0.1, 0.12]);
+    return b;
+  }
+
+  function buildTank(spec) {
+    const b = new Builder();
+    const hl = spec.len / 2, hw = spec.wid / 2;
+    const track = [0.1, 0.1, 0.11], wheel = [0.22, 0.23, 0.2], dark = [0.13, 0.14, 0.12];
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? -hw : hw - 0.75, x1 = s < 0 ? -hw + 0.75 : hw;
+      b.box(x0, 0.08, -hl + 0.3, x1, 1.0, hl - 0.3, track);
+      b.hexa([[x0, 0.25, hl - 0.3], [x1, 0.25, hl - 0.3], [x1, 0.95, hl - 0.3], [x0, 0.95, hl - 0.3], [x0, 0.45, hl + 0.05], [x1, 0.45, hl + 0.05], [x1, 0.85, hl + 0.05], [x0, 0.85, hl + 0.05]], track, true);
+      for (let k = 0; k < 6; k++) b.cylX(s * (hw + 0.02), 0.45, -hl + 0.9 + k * ((spec.len - 1.8) / 5), 0.38, 0.08, 8, wheel, [0.4, 0.42, 0.36]);
+      b.box(x0 - 0.04, 1.0, -hl + 0.1, x1 + 0.04, 1.1, hl - 0.1, T1);
+    }
+    b.box(-hw + 0.7, 0.45, -hl + 0.35, hw - 0.7, 1.55, hl - 1.4, T1);
+    b.hexa([[-hw + 0.7, 0.45, hl - 1.4], [hw - 0.7, 0.45, hl - 1.4], [hw - 0.7, 1.55, hl - 1.4], [-hw + 0.7, 1.55, hl - 1.4],
+      [-hw + 0.7, 0.6, hl - 0.25], [hw - 0.7, 0.6, hl - 0.25], [hw - 0.7, 1.15, hl - 0.25], [-hw + 0.7, 1.15, hl - 0.25]], T1, true);
+    b.box(-hw + 0.75, 1.1, hl - 0.8, -hw + 1.1, 1.3, hl - 0.4, glow([1, 0.95, 0.75]));
+    b.box(hw - 1.1, 1.1, hl - 0.8, hw - 0.75, 1.3, hl - 0.4, glow([1, 0.95, 0.75]));
+    b.box(-hw + 1.0, 1.2, -hl + 0.3, hw - 1.0, 1.5, -hl + 0.38, dark);
+    b.box(-0.9, 1.55, -hl + 0.6, 0.9, 1.65, -hl + 1.6, dark);
+    return b;
+  }
+  function buildTankTurret() {
+    const b = new Builder();
+    const dark = [0.13, 0.14, 0.12];
+    b.hexa([[-1.35, 0, -1.7], [1.35, 0, -1.7], [1.35, 0, 1.25], [-1.35, 0, 1.25], [-1.15, 0.85, -1.55], [1.15, 0.85, -1.55], [1.05, 0.8, 1.0], [-1.05, 0.8, 1.0]], T1, true);
+    b.box(-0.45, 0.2, 1.1, 0.45, 0.7, 1.6, [0.27, 0.31, 0.2]);
+    b.box(-0.13, 0.35, 1.5, 0.13, 0.6, 5.3, dark);
+    b.box(-0.18, 0.31, 4.6, 0.18, 0.64, 5.35, dark);
+    b.cbox(0.5, 0.92, -0.5, 0.7, 0.16, 0.7, [0.25, 0.29, 0.19]);
+    b.cbox(-0.55, 1.05, -0.6, 0.12, 0.3, 0.12, dark);
+    b.box(-0.6, 1.1, -0.6, -0.5, 1.18, 0.4, dark);
+    b.box(-1.25, 0.1, -1.9, 1.25, 0.7, -1.7, dark);
     return b;
   }
 
@@ -723,5 +778,5 @@
     };
   }
 
-  window.PixelArt = { CHUNK, buildWorldChunks, buildCar, buildBike, buildAircraft, buildParachute, buildHeadlightBeams, buildHumanParts, buildMarkers, buildWeapons };
+  window.PixelArt = { CHUNK, buildWorldChunks, buildTank, buildTankTurret, buildBuilding, buildProp, rng, buildCar, buildBike, buildAircraft, buildParachute, buildHeadlightBeams, buildHumanParts, buildMarkers, buildWeapons };
 })();

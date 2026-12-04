@@ -16,7 +16,7 @@ const MAX_BUFFERED = 1024 * 1024;
 const HELLO_TIMEOUT = 10000;
 const SHIRTS = [[0.96, 0.52, 0.12], [0.2, 0.6, 0.95], [0.3, 0.85, 0.35], [0.9, 0.2, 0.3], [0.95, 0.85, 0.2], [0.7, 0.35, 0.9], [0.95, 0.95, 0.95], [0.2, 0.85, 0.8]];
 const MAX_FRAME = 64 * 1024;
-const DAY_SECONDS = 720;
+const DAY_SECONDS = 1800;
 
 const server = http.createServer((req, res) => {
   let urlPath;
@@ -97,7 +97,7 @@ function sanitizeLook(l) {
   };
 }
 
-const VEH_TYPES = new Set(['compact', 'sedan', 'sports', 'van', 'taxi', 'police', 'bike', 'prop', 'airliner', 'jet']);
+const VEH_TYPES = new Set(['compact', 'sedan', 'sports', 'van', 'taxi', 'police', 'bike', 'prop', 'airliner', 'jet', 'tank']);
 const WEAPON_IDS = new Set(['fists', 'bat', 'knife', 'pistol', 'smg', 'shotgun', 'rifle', 'rocket', 'sniper']);
 function sanitizeState(s) {
   if (!s || typeof s !== 'object') return null;
@@ -108,7 +108,7 @@ function sanitizeState(s) {
     v: null,
   };
   if (s.v && typeof s.v === 'object' && VEH_TYPES.has(s.v.type)) {
-    out.v = { type: s.v.type, x: num(s.v.x), y: num(s.v.y), z: num(s.v.z), h: num(s.v.h, 100), p: num(s.v.p, 10), r: num(s.v.r, 10), spd: num(s.v.spd, 500), color: colorOk(s.v.color) ? s.v.color.map(Number) : [0.6, 0.6, 0.6], siren: !!s.v.siren, dead: !!s.v.dead };
+    out.v = { type: s.v.type, x: num(s.v.x), y: num(s.v.y), z: num(s.v.z), h: num(s.v.h, 100), p: num(s.v.p, 10), r: num(s.v.r, 10), spd: num(s.v.spd, 500), color: colorOk(s.v.color) ? s.v.color.map(Number) : [0.6, 0.6, 0.6], siren: !!s.v.siren, dead: !!s.v.dead, tur: num(s.v.tur, 10) };
   }
   return out;
 }
@@ -149,8 +149,9 @@ function onMessage(c, text) {
       break;
     }
     case 'fx': {
-      const kind = ['tracer', 'rocket', 'boom', 'shot', 'laser'].includes(m.kind) ? m.kind : null;
+      const kind = ['tracer', 'rocket', 'boom', 'shot', 'laser', 'spin', 'heat'].includes(m.kind) ? m.kind : null;
       if (!kind) return;
+      if (kind === 'spin' || kind === 'heat') { const at = (c.bigFxAt || (c.bigFxAt = {})); if (now - (at[kind] || 0) < 5000) return; at[kind] = now; }
       const vec = (v) => (Array.isArray(v) && v.length >= 3 ? v.slice(0, 3).map((x) => num(x)) : null);
       const a = vec(m.a), b = vec(m.b);
       if (!a) return;

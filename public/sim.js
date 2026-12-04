@@ -11,6 +11,7 @@
     bike: { name: 'Zipper', len: 2.1, wid: 0.8, hgt: 1.1, accel: 22, brake: 34, rev: 5, maxF: 52, steer: 2.8, grip: 11, hp: 350, mass: 0.5 },
     prop: { name: 'Skylark', air: true, len: 8.4, wid: 1.6, span: 11, hgt: 2.8, maxF: 60, thrust: 9, vstall: 21, roll: 2.2, maxBank: 1.0, pitchRate: 1.1, turn: 0.85, taxi: 0.9, hp: 700, mass: 1.3 },
     airliner: { name: 'Jumbo', air: true, len: 30, wid: 4, span: 28, hgt: 8, maxF: 82, thrust: 6.5, vstall: 34, roll: 0.9, maxBank: 0.75, pitchRate: 0.55, turn: 0.45, taxi: 0.45, hp: 3000, mass: 8 },
+    tank: { name: 'Bulwark', tank: true, armor: 0.1, len: 7.2, wid: 3.4, hgt: 2.5, accel: 8, brake: 22, rev: 5, maxF: 17, steer: 1.25, grip: 16, hp: 6000, mass: 6 },
     jet: { name: 'Hornet', air: true, armed: true, len: 14, wid: 2.4, span: 10, hgt: 3.6, maxF: 140, thrust: 24, vstall: 32, roll: 3.4, maxBank: 1.3, pitchRate: 1.6, turn: 1.25, taxi: 0.8, hp: 1300, mass: 2.5 },
   };
   const GRAVITY = 24;
@@ -478,7 +479,7 @@
     let want = v.spec.maxF;
     if (Math.abs(err) > 0.6) want = 13;
     if (!ai.los && ai.corner >= 0) want = Math.min(want, Math.sqrt(11 * 11 + 2 * 26 * Math.max(0, ai.corner - 16)));
-    if (target.onFoot) want = Math.min(want, Math.sqrt(2 * v.spec.brake * 0.7 * Math.max(0, dist - 10)));
+    if (target.onFoot) want = Math.min(want, Math.sqrt(2 * v.spec.brake * 0.7 * Math.max(0, dist - (target.stopAt || 10))));
     if (v.vf > want + 1) { input.up = false; input.down = v.vf > 0.3; }
     if (ai.reverse > 0) {
       ai.reverse -= dt;
